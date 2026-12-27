@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
+@plugin "@tailwindcss/typography";
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -127,4 +127,25 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Custom Code For Digest Tables */
+article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+
+article th,
+article td {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+article th {
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
