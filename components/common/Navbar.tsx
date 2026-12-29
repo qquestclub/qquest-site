@@ -27,7 +27,7 @@ function DrawerThemeSelector() {
     () => false,
   );
 
-  const currentTheme = mounted ? (theme ?? "system") : "system";
+  const currentTheme = mounted ? (theme ?? "dark") : "dark";
   const options = [
     { id: "light", label: "Light", Icon: Sun },
     { id: "dark", label: "Dark", Icon: Moon },

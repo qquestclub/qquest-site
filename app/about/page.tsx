@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { ABOUT_PAGE } from "@/content/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About",
   description: ABOUT_PAGE.description,
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

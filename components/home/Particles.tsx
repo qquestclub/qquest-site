@@ -37,10 +37,10 @@ export function Particles({
   const { resolvedTheme } = useTheme();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const isDarkRef = React.useRef(false);
+  const isDarkRef = React.useRef(true);
 
   React.useEffect(() => {
-    isDarkRef.current = resolvedTheme === "dark";
+    isDarkRef.current = resolvedTheme ? resolvedTheme === "dark" : true;
   }, [resolvedTheme]);
 
   React.useEffect(() => {

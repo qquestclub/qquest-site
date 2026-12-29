@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ExternalLink, FolderGit2, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ExternalLink,
+  FolderGit2,
+  Users,
+} from "lucide-react";
+import { JsonLd } from "@/components/common/JsonLd";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { buttonVariants } from "@/components/ui/button";
 import { getProjectBySlug, projects } from "@/content/dummy/projects";
 import { resolveMember } from "@/content/dummy/team";
+import { SITE } from "@/content/site";
+import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -21,17 +30,16 @@ export async function generateMetadata({
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
-  return {
+  return buildPageMetadata({
     title: project.title,
     description: project.summary,
-    openGraph: {
-      title: project.title,
-      description: project.summary,
-      type: "website",
-    },
-  };
+    path: `/projects/${project.slug}`,
+    keywords: [...project.tags],
+    noIndex: project.isSample,
+  });
 }
 
+export const instant = false;
 export default async function ProjectDetailsPage({
   params,
 }: {
@@ -56,8 +64,58 @@ export default async function ProjectDetailsPage({
       : null,
   ].filter((item): item is NonNullable<typeof item> => item !== null);
 
+  const projectUrl = toAbsoluteUrl(`/projects/${project.slug}`);
+  const structuredData = project.isSample
+    ? null
+    : {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            name: project.title,
+            description: project.summary,
+            url: projectUrl,
+            ...(project.repoUrl ? { codeRepository: project.repoUrl } : {}),
+            keywords: project.tags.join(", "),
+            author: resolvedTeam.map((person) => ({
+              "@type": "Person",
+              name: person.name,
+            })),
+            publisher: {
+              "@type": "Organization",
+              name: SITE.name,
+              url: getBaseUrl(),
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: toAbsoluteUrl("/"),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Projects",
+                item: toAbsoluteUrl("/projects"),
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: project.title,
+                item: projectUrl,
+              },
+            ],
+          },
+        ],
+      };
+
   return (
     <LayoutContainer width="prose" className="py-10 sm:py-14">
+      {structuredData && <JsonLd data={structuredData} />}
       <Link
         href="/projects"
         className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-brand-accent"

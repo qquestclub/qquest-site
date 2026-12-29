@@ -9,7 +9,7 @@ import remarkGfm from "remark-gfm";
 import { visit } from "unist-util-visit";
 import { z } from "zod";
 
-type TocItem = { id: string; text: string; level: 2 };
+type TocItem = { id: string; text: string; level: 2 | 3 };
 // Edit to match the tags your site uses
 const DIGEST_TAGS = ["ai", "quantum", "web", "security", "hardware"] as const;
 
@@ -64,13 +64,16 @@ const digests = defineCollection({
     const remarkToc = () => (tree: Root) => {
       const slugger = new GithubSlugger();
       visit(tree, "heading", (node) => {
-        if (node.depth !== 2) return;
+        if (node.depth !== 2 && node.depth !== 3) return;
         const text = toString(node).trim();
         if (!text) return;
 
         const id = slugger.slug(text);
-        toc.push({ id, text, level: 2 });
-        node.data = { ...node.data, hProperties: { id } } as typeof node.data;
+        toc.push({ id, text, level: node.depth });
+        node.data = {
+          ...node.data,
+          hProperties: { id, tabIndex: -1 },
+        } as typeof node.data;
       });
     };
 

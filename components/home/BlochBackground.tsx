@@ -87,14 +87,14 @@ export function BlochBackground() {
     if (!ready) return;
     if (disable3D || webglOk === false) {
       setSceneStatus("failed");
-      bypassLoading();
+      bypassLoading(true);
     }
   }, [ready, disable3D, webglOk, bypassLoading]);
 
   const handleSceneError = React.useCallback(() => {
     setFailed(true);
     setSceneStatus("failed");
-    bypassLoading();
+    bypassLoading(true);
   }, [bypassLoading]);
 
   if (!ready || disable3D || webglOk !== true || failed) {

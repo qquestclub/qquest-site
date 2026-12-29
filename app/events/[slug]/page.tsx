@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
+import { JsonLd } from "@/components/common/JsonLd";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -9,12 +10,20 @@ import {
   formatEventDateIST,
   getEventBySlug,
 } from "@/content/dummy/event";
+import { SITE } from "@/content/site";
+import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+const ATTENDANCE_MODE_URL = {
+  "in-person": "https://schema.org/OfflineEventAttendanceMode",
+  online: "https://schema.org/OnlineEventAttendanceMode",
+  hybrid: "https://schema.org/MixedEventAttendanceMode",
+} as const;
 
 export function generateStaticParams() {
   return events.map((event) => ({ slug: event.slug }));
 }
-
+export const instant = false;
 export async function generateMetadata({
   params,
 }: {
@@ -24,15 +33,12 @@ export async function generateMetadata({
   const event = getEventBySlug(slug);
   if (!event) notFound();
 
-  return {
+  return buildPageMetadata({
     title: event.title,
     description: event.summary,
-    openGraph: {
-      title: event.title,
-      description: event.summary,
-      type: "website",
-    },
-  };
+    path: `/events/${event.slug}`,
+    noIndex: event.isSample,
+  });
 }
 
 export default async function EventDetailsPage({
@@ -45,9 +51,61 @@ export default async function EventDetailsPage({
   if (!event) notFound();
 
   const formattedDate = formatEventDateIST(event.startsAt);
+  const eventUrl = toAbsoluteUrl(`/events/${event.slug}`);
+  const structuredData = event.isSample
+    ? null
+    : {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Event",
+            name: event.title,
+            description: event.summary,
+            startDate: event.startsAt,
+            eventAttendanceMode: ATTENDANCE_MODE_URL[event.mode],
+            eventStatus: "https://schema.org/EventScheduled",
+            isAccessibleForFree: true,
+            url: eventUrl,
+            image: [toAbsoluteUrl(SITE.ogImage.url)],
+            location: {
+              "@type": "Place",
+              name: event.location,
+            },
+            organizer: {
+              "@type": "Organization",
+              name: SITE.name,
+              url: getBaseUrl(),
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: toAbsoluteUrl("/"),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Events",
+                item: toAbsoluteUrl("/events"),
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: event.title,
+                item: eventUrl,
+              },
+            ],
+          },
+        ],
+      };
 
   return (
     <LayoutContainer width="prose" className="py-10 sm:py-14">
+      {structuredData && <JsonLd data={structuredData} />}
       <Link
         href="/events"
         className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-brand-accent"

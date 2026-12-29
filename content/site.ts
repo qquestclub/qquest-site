@@ -30,6 +30,23 @@ export const SITE = {
   qffRegistrationUrl: "https://qff-2026-site.vercel.app/register",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://qquest-club-site.vercel.app",
   logoPath: "/brand/logo.png",
+  ogImage: {
+    url: "/og-image.png",
+    width: 1672,
+    height: 941,
+    alt: "Qquest. — Quantum Technology Club at MIT-ADT University, Pune",
+    type: "image/png",
+  },
+  keywords: [
+    "QQuest",
+    "Quantum Computing",
+    "MIT-ADT University",
+    "Pune",
+    "Qiskit",
+    "Cutting Qubit",
+    "Qiskit Fall Fest",
+    "Quantum Technology Club",
+  ],
 } as const;
 
 export const NAV_LINKS: readonly NavLinkItem[] = [

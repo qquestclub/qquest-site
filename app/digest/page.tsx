@@ -10,13 +10,16 @@ import {
 } from "@/components/digest/DigestListClient";
 import { buttonVariants } from "@/components/ui/button";
 import { resolveMember } from "@/content/dummy/team";
+import { buildPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Digest",
   description:
     "Cutting Qubit — QQuest's weekly source-cited digest on quantum hardware, research preprints, and India's quantum ecosystem.",
-};
+  path: "/digest",
+  keywords: ["Cutting Qubit", "Quantum Digest", "arXiv", "Quantum Hardware"],
+});
 
 function formatReadTime(readTime: string | number): string {
   return typeof readTime === "number" ? `${readTime} min read` : readTime;

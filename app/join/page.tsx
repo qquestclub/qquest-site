@@ -4,12 +4,14 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { buttonVariants } from "@/components/ui/button";
 import { JOIN_PAGE, SITE } from "@/content/site";
+import { buildPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Join",
   description: JOIN_PAGE.description,
-};
+  path: "/join",
+});
 
 export default function JoinPage() {
   return (

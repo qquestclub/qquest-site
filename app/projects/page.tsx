@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { ProjectsList } from "@/components/projects/ProjectsList";
 import { projects } from "@/content/dummy/projects";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Projects",
   description:
     "Open-source quantum computing projects built with Qiskit by members of QQuest at MIT-ADT University, Pune.",
-};
+  path: "/projects",
+  keywords: ["Qiskit Projects", "Open Source Quantum", "QQuest Labs"],
+});
 
 export default function ProjectsPage() {
   return (

@@ -4,13 +4,15 @@ import { ArrowRight, ArrowUpRight, GraduationCap } from "lucide-react";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { buttonVariants } from "@/components/ui/button";
 import { teamMembers } from "@/content/dummy/team";
+import { buildPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Team",
   description:
     "Meet the students behind QQuest, the quantum computing club at MIT-ADT University, Pune.",
-};
+  path: "/team",
+});
 
 function getInitials(name: string): string {
   return name

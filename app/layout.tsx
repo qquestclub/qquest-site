@@ -6,6 +6,7 @@ import { MotionPreferences } from "@/components/common/MotionPreferences";
 import { Navbar } from "@/components/common/Navbar";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { SITE } from "@/content/site";
+import { getBaseUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -21,19 +22,36 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  metadataBase: new URL(getBaseUrl()),
+  applicationName: SITE.name,
   title: {
     default: SITE.title,
     template: SITE.titleTemplate,
   },
   description: SITE.description,
+  keywords: [...SITE.keywords],
+  authors: [{ name: SITE.name, url: getBaseUrl() }],
+  creator: SITE.name,
+  publisher: "QQuest — MIT-ADT University, Pune",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   alternates: {
+    canonical: "/",
     types: {
       "application/rss+xml": "/feed.xml",
     },
@@ -41,14 +59,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE.title,
     description: SITE.description,
+    url: "/",
     siteName: SITE.name,
     locale: "en_IN",
     type: "website",
+    images: [{ ...SITE.ogImage }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: SITE.title,
     description: SITE.description,
+    images: [{ ...SITE.ogImage }],
   },
 };
 
@@ -58,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       lang="en"
       className={cn(
+        "dark",
         "h-full",
         "antialiased",
         geistSans.variable,

@@ -4,12 +4,15 @@ import { Suspense } from "react";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { EventsList } from "@/components/event/EventsList";
 import { splitEventsByDate } from "@/content/dummy/event";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Events",
   description:
     "Upcoming and past quantum computing talks, workshops, and Qiskit Fall Fest events by QQuest at MIT-ADT University, Pune.",
-};
+  path: "/events",
+  keywords: ["Qiskit Fall Fest", "Quantum Workshops", "MIT-ADT Pune Events"],
+});
 
 async function ClassifiedEvents() {
   await io();

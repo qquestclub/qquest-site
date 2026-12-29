@@ -8,7 +8,7 @@ import { usePerfProfile } from "@/lib/use-perf-profile";
 interface PreloaderContextType {
   isLoading: boolean;
   loadingPercent: number;
-  bypassLoading: () => void;
+  bypassLoading: (immediate?: boolean) => void;
 }
 
 const PreloaderContext = React.createContext<PreloaderContextType>({
@@ -22,10 +22,14 @@ export function usePreloader() {
 }
 
 const LOADING_TIME = 1.4;
+const MIN_DISPLAY_MS = 1100;
+const COMPLETE_HOLD_MS = 120;
+const SAFETY_GUARD_MS = 3200;
 
 /**
  * Coordinates the Home page curved SVG preloader reveal (mirrored from 3d-portfolio)
- * and exits immediately when 3D loading finishes or reduced motion is active.
+ * and exits cleanly once 3D loading finishes (after a brief minimum reveal) or
+ * immediately when reduced motion / no-3D is active.
  */
 export function Preloader({ children }: { children: React.ReactNode }) {
   const { disable3D, ready } = usePerfProfile();
@@ -35,31 +39,69 @@ export function Preloader({ children }: { children: React.ReactNode }) {
   const percentObjRef = React.useRef({ value: 0 });
   const tweenRef = React.useRef<gsap.core.Tween | null>(null);
   const finishTimerRef = React.useRef<number | null>(null);
+  const mountTimeRef = React.useRef(0);
+  const completedRef = React.useRef(false);
 
   const effectiveLoading = isLoading && !(ready && disable3D);
 
-  const completeExit = React.useCallback(() => {
+  const completeExit = React.useCallback((holdMs = COMPLETE_HOLD_MS) => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     if (finishTimerRef.current !== null) {
       window.clearTimeout(finishTimerRef.current);
     }
     setLoadingPercent(100);
     finishTimerRef.current = window.setTimeout(() => {
       setIsLoading(false);
-    }, 60);
+    }, holdMs);
   }, []);
 
-  const bypassLoading = React.useCallback(() => {
-    tweenRef.current?.kill();
-    completeExit();
-  }, [completeExit]);
+  const bypassLoading = React.useCallback(
+    (immediate = false) => {
+      if (completedRef.current) return;
+      if (immediate) {
+        tweenRef.current?.kill();
+        completeExit(0);
+        return;
+      }
+
+      const elapsed =
+        mountTimeRef.current > 0
+          ? performance.now() - mountTimeRef.current
+          : 0;
+      const remainingMs = MIN_DISPLAY_MS - elapsed;
+
+      if (remainingMs <= 0) {
+        tweenRef.current?.kill();
+        completeExit();
+        return;
+      }
+
+      // Finish counting smoothly to 100% over the remaining minimum display window
+      tweenRef.current?.kill();
+      tweenRef.current = gsap.to(percentObjRef.current, {
+        value: 100,
+        duration: remainingMs / 1000,
+        ease: "power2.out",
+        onUpdate: () => {
+          setLoadingPercent(Math.round(percentObjRef.current.value));
+        },
+        onComplete: () => completeExit(),
+      });
+    },
+    [completeExit],
+  );
 
   React.useEffect(() => {
     if (ready && disable3D) {
+      completedRef.current = true;
       tweenRef.current?.kill();
     }
   }, [ready, disable3D]);
 
   React.useEffect(() => {
+    completedRef.current = false;
+    mountTimeRef.current = performance.now();
     percentObjRef.current.value = 0;
     const tween = gsap.to(percentObjRef.current, {
       value: 100,
@@ -68,18 +110,19 @@ export function Preloader({ children }: { children: React.ReactNode }) {
       onUpdate: () => {
         setLoadingPercent(Math.round(percentObjRef.current.value));
       },
-      onComplete: completeExit,
+      onComplete: () => completeExit(),
     });
     tweenRef.current = tween;
 
     // Hard safety guard so slow networks/blocked GLB can never strand the curtain
     const guardTimer = window.setTimeout(() => {
-      tween.kill();
+      completedRef.current = true;
+      tweenRef.current?.kill();
       setIsLoading(false);
-    }, 3200);
+    }, SAFETY_GUARD_MS);
 
     return () => {
-      tween.kill();
+      tweenRef.current?.kill();
       window.clearTimeout(guardTimer);
       if (finishTimerRef.current !== null) {
         window.clearTimeout(finishTimerRef.current);

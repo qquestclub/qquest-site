@@ -1,17 +1,20 @@
 import { allDigests } from "content-collections";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/common/JsonLd";
 import { HomeClient } from "@/components/home/HomeClient";
 import type { HomeDigestSummary } from "@/components/home/HomeHighlightsSection";
 import { SITE } from "@/content/site";
+import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: `${SITE.name} — ${SITE.tagline}`,
-  },
+export const metadata: Metadata = buildPageMetadata({
+  absoluteTitle: `${SITE.name} — ${SITE.tagline}`,
   description: SITE.description,
-};
+  path: "/",
+  keywords: [...SITE.keywords],
+});
 
 export default function HomePage() {
+  const baseUrl = getBaseUrl();
   const digests = allDigests
     .filter((d) => !d.draft)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -29,5 +32,44 @@ export default function HomePage() {
       }
     : undefined;
 
-  return <HomeClient latestDigest={latestDigest} />;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: SITE.name,
+        url: baseUrl,
+        logo: toAbsoluteUrl(SITE.logoPath),
+        email: SITE.email,
+        description: SITE.description,
+        sameAs: [SITE.githubUrl],
+        parentOrganization: {
+          "@type": "CollegeOrUniversity",
+          name: "MIT Art, Design and Technology University, Pune",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        url: baseUrl,
+        name: SITE.name,
+        description: SITE.description,
+        inLanguage: "en-IN",
+        publisher: { "@id": `${baseUrl}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${baseUrl}/digest?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <HomeClient latestDigest={latestDigest} />
+    </>
+  );
 }

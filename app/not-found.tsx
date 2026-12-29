@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: NOT_FOUND_COPY.title,
   description: NOT_FOUND_COPY.description,
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function NotFound() {
