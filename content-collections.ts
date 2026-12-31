@@ -18,11 +18,18 @@ const isoDate = z.preprocess(
   z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD"),
 );
 
+const isoDateTime = z.preprocess(
+  (v) => (v instanceof Date ? v.toISOString() : v),
+  z.string().datetime({ offset: true }),
+);
+
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be a slug");
+
+const url = z.string().regex(/^https?:\/\//, "must be a full URL");
 
 const source = z.object({
   title: z.string().min(1),
-  url: z.string().regex(/^https?:\/\//, "must be a full URL"),
+  url,
 });
 
 const imagePath = z
@@ -35,12 +42,56 @@ const noCache = {
     Promise.resolve(compute(input)),
 };
 
+// Shared by all collections: slug, TOC and compiled md/mdx
+async function compileBody<D extends Parameters<typeof compileMarkdown>[1]>(
+  doc: D,
+) {
+  const toc: TocItem[] = [];
+
+  const remarkToc = () => (tree: Root) => {
+    const slugger = new GithubSlugger();
+    visit(tree, "heading", (node) => {
+      if (node.depth !== 2 && node.depth !== 3) return;
+      const text = toString(node).trim();
+      if (!text) return;
+
+      const id = slugger.slug(text);
+      toc.push({ id, text, level: node.depth });
+      node.data = {
+        ...node.data,
+        hProperties: { id, tabIndex: -1 },
+      } as typeof node.data;
+    });
+  };
+
+  const options = {
+    remarkPlugins: [remarkGfm, remarkToc],
+    rehypePlugins: [
+      [
+        rehypePrettyCode,
+        { theme: { light: "github-light", dark: "github-dark" } },
+      ],
+    ],
+  } as Parameters<typeof compileMarkdown>[2];
+
+  const isMdx = doc._meta.extension === "mdx";
+  const html = isMdx ? undefined : await compileMarkdown(noCache, doc, options);
+  const mdx = isMdx ? await compileMDX(noCache, doc, options) : undefined;
+
+  return {
+    ...doc,
+    slug: doc._meta.path.replace(/\\/g, "/"),
+    format: isMdx ? ("mdx" as const) : ("md" as const),
+    toc,
+    html,
+    mdx,
+  };
+}
+
 const digests = defineCollection({
   name: "digests",
   directory: "content/digest",
   include: "**/*.{md,mdx}",
-
-  // passthrough keeps any other frontmatter fields you have
   schema: z.object({
     title: z.string().min(5).max(120),
     issue: z.number().int().positive().optional(),
@@ -57,56 +108,56 @@ const digests = defineCollection({
     draft: z.boolean().default(false),
     content: z.string(),
   }),
+  transform: async (doc) => ({
+    ...(await compileBody(doc)),
+    readTime:
+      doc.read_time ??
+      Math.max(1, Math.ceil(doc.content.split(/\s+/).length / 200)),
+  }),
+});
 
-  transform: async (doc) => {
-    const toc: TocItem[] = [];
+const events = defineCollection({
+  name: "events",
+  directory: "content/events",
+  include: "**/*.{md,mdx}",
+  schema: z.object({
+    title: z.string().min(1),
+    startsAt: isoDateTime,
+    mode: z.enum(["in-person", "online", "hybrid"]),
+    location: z.string().min(1),
+    summary: z.string().min(1),
+    registrationUrl: url.optional(),
+    micrositeUrl: url.optional(),
+    sessions: z
+      .array(z.object({ title: z.string(), detail: z.string() }))
+      .optional(),
+    isSample: z.boolean().default(false),
+    content: z.string(),
+  }),
+  transform: (doc) => compileBody(doc),
+});
 
-    const remarkToc = () => (tree: Root) => {
-      const slugger = new GithubSlugger();
-      visit(tree, "heading", (node) => {
-        if (node.depth !== 2 && node.depth !== 3) return;
-        const text = toString(node).trim();
-        if (!text) return;
-
-        const id = slugger.slug(text);
-        toc.push({ id, text, level: node.depth });
-        node.data = {
-          ...node.data,
-          hProperties: { id, tabIndex: -1 },
-        } as typeof node.data;
-      });
-    };
-
-    const options = {
-      remarkPlugins: [remarkGfm, remarkToc],
-      rehypePlugins: [
-        [
-          rehypePrettyCode,
-          { theme: { light: "github-light", dark: "github-dark" } },
-        ],
-      ],
-    } as Parameters<typeof compileMarkdown>[2];
-
-    const isMdx = doc._meta.extension === "mdx";
-    const html = isMdx
-      ? undefined
-      : await compileMarkdown(noCache, doc, options);
-    const mdx = isMdx ? await compileMDX(noCache, doc, options) : undefined;
-
-    return {
-      ...doc,
-      slug: doc._meta.path.replace(/\\/g, "/"),
-      format: isMdx ? ("mdx" as const) : ("md" as const),
-      readTime:
-        doc.read_time ??
-        Math.max(1, Math.ceil(doc.content.split(/\s+/).length / 200)),
-      toc,
-      html,
-      mdx,
-    };
-  },
+const projects = defineCollection({
+  name: "projects",
+  directory: "content/projects",
+  include: "**/*.{md,mdx}",
+  schema: z.object({
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    tags: z.array(z.string()).default([]),
+    status: z.enum(["ongoing", "completed", "archived"]),
+    year: z.number().int(),
+    team: z.array(slug).min(1),
+    repoUrl: url.optional(),
+    demoUrl: url.optional(),
+    writeupUrl: url.optional(),
+    sampleNotice: z.string().optional(),
+    isSample: z.boolean().default(false),
+    content: z.string(),
+  }),
+  transform: (doc) => compileBody(doc),
 });
 
 export default defineConfig({
-  content: [digests],
+  content: [digests, events, projects],
 });

@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { EventsList } from "@/components/event/EventsList";
-import { splitEventsByDate } from "@/content/dummy/event";
+import { splitEventsByDate } from "@/lib/events";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({

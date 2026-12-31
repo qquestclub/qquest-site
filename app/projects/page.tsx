@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
 import { ProjectsList } from "@/components/projects/ProjectsList";
-import { projects } from "@/content/dummy/projects";
+import { getSortedProjects } from "@/lib/projects";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -13,6 +13,8 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function ProjectsPage() {
+  const projects = getSortedProjects();
+
   return (
     <LayoutContainer className="py-10 sm:py-14">
       <header className="mb-10 space-y-3 border-b border-border/60 pb-8">

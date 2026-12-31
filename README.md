@@ -193,12 +193,14 @@ qquest-site/
 │   └── projects/          # Projects listing UI
 ├── content/
 │   ├── digest/            # Markdown / MDX digest issues (validated by Content Collections)
-│   ├── dummy/             # Events, projects, and team member records
+│   ├── events/            # Markdown / MDX event pages (validated by Content Collections)
+│   ├── projects/          # Markdown / MDX project pages (validated by Content Collections)
+│   ├── dummy/             # Team member records
 │   └── site.ts            # Site-wide copy, links, and SEO defaults
 ├── docs/screenshots/      # Screenshots used in this README
-├── lib/                   # Performance profile hooks, SEO metadata builders, utilities
+├── lib/                   # Content queries, performance hooks, SEO builders, utilities
 ├── public/                # Static assets (og-image.png, brand logos, 3D .glb models, digest/)
-└── content-collections.ts # Digest Zod schema and markdown/MDX + TOC compiler
+└── content-collections.ts # Zod schemas and markdown/MDX + TOC compiler for digests, events, projects
 ```
 
 ---

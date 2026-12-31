@@ -8,6 +8,13 @@ import { SectionHeader } from "@/components/home/SectionHeader";
 import { SectionWrapper } from "@/components/home/SectionWrapper";
 import { Button } from "@/components/ui/button";
 import { HOME_COPY } from "@/content/site";
+import {
+  formatEventDateIST,
+  formatEventMetaIST,
+  formatEventShortDateIST,
+  type HomeEventSummary,
+} from "@/lib/events";
+import type { HomeProjectSummary } from "@/lib/projects";
 
 interface WorkCardItem {
   id: string;
@@ -22,6 +29,15 @@ interface WorkCardItem {
   externalLabel?: string;
   previewKind: "circuit" | "digest" | "event";
   details: string[];
+  previewMeta?: {
+    eyebrow?: string;
+    badge?: string;
+    lines?: string[];
+  };
+}
+
+function capitalizeWord(value: string): string {
+  return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
 }
 
 /**
@@ -30,29 +46,59 @@ interface WorkCardItem {
  */
 export function HomeProjectsSection({
   latestDigest,
+  featuredEvent,
+  featuredProject,
 }: {
   latestDigest?: HomeDigestSummary;
+  featuredEvent?: HomeEventSummary;
+  featuredProject?: HomeProjectSummary;
 }) {
   const [selected, setSelected] = React.useState<WorkCardItem | null>(null);
   const dialogRef = React.useRef<HTMLDialogElement>(null);
 
+  const isSampleBellProject =
+    !featuredProject || featuredProject.slug === "sample-project";
+
   const cards: WorkCardItem[] = [
     {
-      id: "bell-state",
+      id: featuredProject?.slug ?? "bell-state",
       category: "Labs · Open Source",
-      title: HOME_COPY.showcase.project.title,
-      subtitle: HOME_COPY.showcase.project.card.subtitle,
-      description: HOME_COPY.showcase.project.summary,
-      tags: ["Qiskit 1.0", "OpenQASM", "Entanglement"],
-      primaryHref: HOME_COPY.showcase.project.ctaHref,
+      title: featuredProject?.title ?? HOME_COPY.showcase.project.title,
+      subtitle: featuredProject
+        ? `${featuredProject.year} · ${capitalizeWord(featuredProject.status)}`
+        : HOME_COPY.showcase.project.card.subtitle,
+      description:
+        featuredProject?.summary ?? HOME_COPY.showcase.project.summary,
+      tags: featuredProject?.tags.length
+        ? featuredProject.tags
+        : ["Qiskit 1.0", "OpenQASM", "Entanglement"],
+      primaryHref: featuredProject
+        ? `/projects/${featuredProject.slug}`
+        : HOME_COPY.showcase.project.ctaHref,
       primaryLabel: HOME_COPY.showcase.project.ctaLabel,
-      externalHref: HOME_COPY.showcase.project.repoUrl,
+      externalHref: featuredProject
+        ? featuredProject.repoUrl
+        : HOME_COPY.showcase.project.repoUrl,
       externalLabel: HOME_COPY.showcase.project.repoLabel,
       previewKind: "circuit",
-      details: [
-        "Constructs the maximally entangled Bell pair |Φ⁺⟩ = (|00⟩ + |11⟩) / √2 using Hadamard + CNOT gates.",
-        "Compares ideal statevector probabilities against shot-noise measurements on real IBM Quantum backends.",
-      ],
+      details: isSampleBellProject
+        ? [
+            "Constructs the maximally entangled Bell pair |Φ⁺⟩ = (|00⟩ + |11⟩) / √2 using Hadamard + CNOT gates.",
+            "Compares ideal statevector probabilities against shot-noise measurements on real IBM Quantum backends.",
+          ]
+        : [
+            `Year ${featuredProject.year} · Status: ${capitalizeWord(featuredProject.status)}`,
+            ...(featuredProject.tags.length > 0
+              ? [`Topics: ${featuredProject.tags.join(", ")}`]
+              : []),
+          ],
+      previewMeta: isSampleBellProject
+        ? undefined
+        : {
+            eyebrow: `${featuredProject.slug}.md`,
+            badge: `${featuredProject.year} · ${featuredProject.status.toUpperCase()}`,
+            lines: [featuredProject.summary],
+          },
     },
     {
       id: "cutting-qubit-digest",
@@ -80,18 +126,50 @@ export function HomeProjectsSection({
       ],
     },
     {
-      id: "qff-2026-work",
-      category: "Events · MIT-ADT Pune",
-      title: HOME_COPY.showcase.qff.title,
-      subtitle: HOME_COPY.showcase.qff.meta,
-      description: HOME_COPY.showcase.qff.summary,
-      tags: ["Free & Open", "Quantum 101", "Workshop"],
-      primaryHref: HOME_COPY.showcase.qff.ctaHref,
+      id: featuredEvent?.slug ?? "qff-2026-work",
+      category: featuredEvent
+        ? `Events · ${formatEventShortDateIST(featuredEvent.startsAt)}`
+        : "Events · MIT-ADT Pune",
+      title: featuredEvent?.title ?? HOME_COPY.showcase.qff.title,
+      subtitle: featuredEvent
+        ? formatEventMetaIST(featuredEvent.startsAt, featuredEvent.mode)
+        : HOME_COPY.showcase.qff.meta,
+      description: featuredEvent?.summary ?? HOME_COPY.showcase.qff.summary,
+      tags: featuredEvent?.sessions?.length
+        ? featuredEvent.sessions.map((session) => session.title)
+        : ["Free & Open", "Quantum 101", "Workshop"],
+      primaryHref: featuredEvent
+        ? `/events/${featuredEvent.slug}`
+        : HOME_COPY.showcase.qff.ctaHref,
       primaryLabel: HOME_COPY.showcase.qff.ctaLabel,
-      externalHref: HOME_COPY.showcase.qff.card.micrositeUrl,
+      externalHref: featuredEvent
+        ? featuredEvent.micrositeUrl
+        : HOME_COPY.showcase.qff.card.micrositeUrl,
       externalLabel: "Event Microsite",
       previewKind: "event",
-      details: [...HOME_COPY.showcase.qff.card.sessions],
+      details: featuredEvent?.sessions?.length
+        ? featuredEvent.sessions.map(
+            (session, idx) =>
+              `Session ${idx + 1}: ${session.title} (${session.detail})`,
+          )
+        : featuredEvent
+          ? [
+              `Location: ${featuredEvent.location}`,
+              `Starts: ${formatEventDateIST(featuredEvent.startsAt)}`,
+            ]
+          : [...HOME_COPY.showcase.qff.card.sessions],
+      previewMeta: featuredEvent
+        ? {
+            eyebrow: featuredEvent.location,
+            badge: formatEventShortDateIST(featuredEvent.startsAt),
+            lines: featuredEvent.sessions?.length
+              ? featuredEvent.sessions.map(
+                  (session, idx) =>
+                    `${String(idx + 1).padStart(2, "0")} · ${session.title}`,
+                )
+              : [featuredEvent.summary],
+          }
+        : undefined,
     },
   ];
 
@@ -142,6 +220,7 @@ export function HomeProjectsSection({
             <CardPreviewVisual
               kind={card.previewKind}
               title={card.subtitle}
+              previewMeta={card.previewMeta}
               compact
             />
 
@@ -200,6 +279,7 @@ export function HomeProjectsSection({
                   <CardPreviewVisual
                     kind={selected.previewKind}
                     title={selected.subtitle}
+                    previewMeta={selected.previewMeta}
                   />
                 </div>
               </div>
@@ -268,10 +348,12 @@ export function HomeProjectsSection({
 function CardPreviewVisual({
   kind,
   title,
+  previewMeta,
   compact = false,
 }: {
   kind: WorkCardItem["previewKind"];
   title: string;
+  previewMeta?: WorkCardItem["previewMeta"];
   compact?: boolean;
 }) {
   const layoutClass = compact ? "justify-start gap-3 p-4 pb-20 sm:p-5 sm:pb-20" : "justify-start gap-4 p-5";
@@ -281,16 +363,26 @@ function CardPreviewVisual({
       <div
         className={`sp-shot flex h-full w-full flex-col bg-zinc-950 text-zinc-100 ${layoutClass}`}
       >
-        <div className="flex items-center justify-between font-mono text-[11px] text-sky-300">
-          <span className="inline-flex items-center gap-1.5">
-            <Code2 className="size-3.5" aria-hidden="true" />
-            bell_explorer.py
+        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-sky-300">
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+            <Code2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {previewMeta?.eyebrow ?? "bell_explorer.py"}
+            </span>
           </span>
-          <span>2 qubits · 2 bits</span>
+          <span className="shrink-0">
+            {previewMeta?.badge ?? "2 qubits · 2 bits"}
+          </span>
         </div>
-        <pre className="overflow-hidden font-mono text-[11px] leading-snug text-zinc-300 sm:text-xs">
-          {HOME_COPY.showcase.project.card.snippet}
-        </pre>
+        {previewMeta?.lines ? (
+          <p className="line-clamp-3 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+            {previewMeta.lines[0]}
+          </p>
+        ) : (
+          <pre className="overflow-hidden font-mono text-[11px] leading-snug text-zinc-300 sm:text-xs">
+            {HOME_COPY.showcase.project.card.snippet}
+          </pre>
+        )}
       </div>
     );
   }
@@ -314,20 +406,30 @@ function CardPreviewVisual({
     );
   }
 
+  const eventLines = previewMeta?.lines ?? [
+    "01 · Quantum 101 (No Prerequisites)",
+    "02 · Hands-on Qiskit Workshop",
+  ];
+
   return (
     <div
       className={`sp-shot flex h-full w-full flex-col bg-gradient-to-br from-zinc-900 via-indigo-950 to-zinc-950 text-zinc-100 ${layoutClass}`}
     >
-      <div className="flex items-center justify-between font-mono text-[11px] text-emerald-300">
-        <span className="inline-flex items-center gap-1.5">
-          <Calendar className="size-3.5" aria-hidden="true" />
-          MIT-ADT PUNE
+      <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-emerald-300">
+        <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+          <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {previewMeta?.eyebrow ?? "MIT-ADT PUNE"}
+          </span>
         </span>
-        <span>3 NOV 2026</span>
+        <span className="shrink-0">{previewMeta?.badge ?? "3 NOV 2026"}</span>
       </div>
       <div className="space-y-1 font-mono text-[11px] text-zinc-300 sm:text-xs">
-        <p className="truncate">01 · Quantum 101 (No Prerequisites)</p>
-        <p className="truncate">02 · Hands-on Qiskit Workshop</p>
+        {eventLines.slice(0, 2).map((line) => (
+          <p key={line} className="truncate">
+            {line}
+          </p>
+        ))}
       </div>
     </div>
   );

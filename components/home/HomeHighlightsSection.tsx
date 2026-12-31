@@ -7,8 +7,22 @@ import * as React from "react";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { SectionWrapper } from "@/components/home/SectionWrapper";
 import { HOME_COPY } from "@/content/site";
+import { formatEventMetaIST, type HomeEventSummary } from "@/lib/events";
 import { usePerfProfile } from "@/lib/use-perf-profile";
 import { cn } from "@/lib/utils";
+
+function getMinuteTimestamp(): number {
+  return Math.floor(Date.now() / 60_000) * 60_000;
+}
+
+function subscribeMinuteClock(listener: () => void) {
+  const id = window.setInterval(listener, 60_000);
+  return () => window.clearInterval(id);
+}
+
+function getServerMinuteTimestamp(): number | null {
+  return null;
+}
 
 export interface HomeDigestSummary {
   slug: string;
@@ -38,22 +52,49 @@ interface HighlightItem {
  */
 export function HomeHighlightsSection({
   latestDigest,
+  featuredEvent,
 }: {
   latestDigest?: HomeDigestSummary;
+  featuredEvent?: HomeEventSummary;
 }) {
   const { reducedMotion } = usePerfProfile();
+  const clientNowMs = React.useSyncExternalStore(
+    subscribeMinuteClock,
+    getMinuteTimestamp,
+    getServerMinuteTimestamp,
+  );
+  const eventStartMs = featuredEvent
+    ? new Date(featuredEvent.startsAt).getTime()
+    : Number.NaN;
+  const isEventLive =
+    clientNowMs !== null &&
+    !Number.isNaN(eventStartMs) &&
+    eventStartMs >= clientNowMs;
+
+  const eventTags = featuredEvent?.sessions?.length
+    ? [
+        ...featuredEvent.sessions.map((session) => session.title),
+        featuredEvent.mode,
+      ]
+    : featuredEvent
+      ? [featuredEvent.mode, featuredEvent.location]
+      : ["Quantum 101", "Hands-on Qiskit", "IBM Hardware", "Free & Open"];
 
   const items: HighlightItem[] = [
     {
-      id: "qff-2026",
-      role: HOME_COPY.showcase.qff.title,
+      id: featuredEvent?.slug ?? "qff-2026",
+      role: featuredEvent?.title ?? HOME_COPY.showcase.qff.title,
       category: "FLAGSHIP EVENT",
-      period: HOME_COPY.showcase.qff.meta,
-      summary: HOME_COPY.showcase.qff.summary,
-      tags: ["Quantum 101", "Hands-on Qiskit", "IBM Hardware", "Free & Open"],
-      href: HOME_COPY.showcase.qff.ctaHref,
+      period: featuredEvent
+        ? formatEventMetaIST(featuredEvent.startsAt, featuredEvent.mode)
+        : HOME_COPY.showcase.qff.meta,
+      summary: featuredEvent?.summary ?? HOME_COPY.showcase.qff.summary,
+      tags: eventTags,
+      href: featuredEvent
+        ? `/events/${featuredEvent.slug}`
+        : HOME_COPY.showcase.qff.ctaHref,
       ctaLabel: HOME_COPY.showcase.qff.ctaLabel,
-      isLive: true,
+      isLive: isEventLive,
     },
     {
       id: "cutting-qubit",

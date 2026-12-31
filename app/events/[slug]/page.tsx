@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
+import { allEvents } from "content-collections";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
+import { MarkdownBody } from "@/components/common/MarkdownBody";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  events,
-  formatEventDateIST,
-  getEventBySlug,
-} from "@/content/dummy/event";
 import { SITE } from "@/content/site";
+import { formatEventDateIST, getEventBySlug } from "@/lib/events";
 import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +19,10 @@ const ATTENDANCE_MODE_URL = {
 } as const;
 
 export function generateStaticParams() {
-  return events.map((event) => ({ slug: event.slug }));
+  if (allEvents.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return allEvents.map((event) => ({ slug: event.slug }));
 }
 export const instant = false;
 export async function generateMetadata({
@@ -216,25 +217,19 @@ export default async function EventDetailsPage({
           </section>
         )}
 
-        <section aria-label="Event details" className="space-y-4">
-          {event.isSample ? (
-            <blockquote className="rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/5 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-              <strong className="font-semibold text-foreground">
-                Placeholder.
-              </strong>{" "}
-              {event.body.join(" ")}
-            </blockquote>
-          ) : (
-            event.body.map((paragraph, idx) => (
-              <p
-                key={idx}
-                className="max-w-[75ch] text-base leading-relaxed text-muted-foreground"
-              >
-                {paragraph}
-              </p>
-            ))
-          )}
-        </section>
+        {(event.isSample || event.mdx || event.html?.trim()) && (
+          <section aria-label="Event details" className="space-y-4">
+            {event.isSample && (
+              <blockquote className="rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/5 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+                <strong className="font-semibold text-foreground">
+                  Placeholder.
+                </strong>{" "}
+                This is sample event content. Replace it with a real club event.
+              </blockquote>
+            )}
+            <MarkdownBody html={event.html} mdx={event.mdx} />
+          </section>
+        )}
       </div>
     </LayoutContainer>
   );

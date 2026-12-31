@@ -4,6 +4,8 @@ import { JsonLd } from "@/components/common/JsonLd";
 import { HomeClient } from "@/components/home/HomeClient";
 import type { HomeDigestSummary } from "@/components/home/HomeHighlightsSection";
 import { SITE } from "@/content/site";
+import { getFeaturedEventSummary } from "@/lib/events";
+import { getFeaturedProjectSummary } from "@/lib/projects";
 import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -17,7 +19,7 @@ export default function HomePage() {
   const baseUrl = getBaseUrl();
   const digests = allDigests
     .filter((d) => !d.draft)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .toSorted((a, b) => b.date.localeCompare(a.date));
 
   const latestRaw = digests[0];
   const latestDigest: HomeDigestSummary | undefined = latestRaw
@@ -31,6 +33,8 @@ export default function HomePage() {
         readTime: latestRaw.readTime,
       }
     : undefined;
+  const featuredEvent = getFeaturedEventSummary();
+  const featuredProject = getFeaturedProjectSummary();
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -69,7 +73,11 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <HomeClient latestDigest={latestDigest} />
+      <HomeClient
+        latestDigest={latestDigest}
+        featuredEvent={featuredEvent}
+        featuredProject={featuredProject}
+      />
     </>
   );
 }

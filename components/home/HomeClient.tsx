@@ -15,6 +15,8 @@ import { MotionNudge } from "@/components/home/MotionNudge";
 import { Particles } from "@/components/home/Particles";
 import { Preloader } from "@/components/home/Preloader";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
+import type { HomeEventSummary } from "@/lib/events";
+import type { HomeProjectSummary } from "@/lib/projects";
 
 /**
  * Full 3d-portfolio-structured Home experience scoped strictly to `/`,
@@ -22,8 +24,12 @@ import { SmoothScroll } from "@/components/home/SmoothScroll";
  */
 export function HomeClient({
   latestDigest,
+  featuredEvent,
+  featuredProject,
 }: {
   latestDigest?: HomeDigestSummary;
+  featuredEvent?: HomeEventSummary;
+  featuredProject?: HomeProjectSummary;
 }) {
   return (
     <Preloader>
@@ -37,8 +43,15 @@ export function HomeClient({
         >
           <HomeHeroSection />
           <HomeQuantumSection />
-          <HomeHighlightsSection latestDigest={latestDigest} />
-          <HomeProjectsSection latestDigest={latestDigest} />
+          <HomeHighlightsSection
+            latestDigest={latestDigest}
+            featuredEvent={featuredEvent}
+          />
+          <HomeProjectsSection
+            latestDigest={latestDigest}
+            featuredEvent={featuredEvent}
+            featuredProject={featuredProject}
+          />
           <HomeJoinSection />
         </div>
 

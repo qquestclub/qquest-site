@@ -8,17 +8,22 @@ import {
   FolderGit2,
   Users,
 } from "lucide-react";
+import { allProjects } from "content-collections";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
+import { MarkdownBody } from "@/components/common/MarkdownBody";
 import { buttonVariants } from "@/components/ui/button";
-import { getProjectBySlug, projects } from "@/content/dummy/projects";
 import { resolveMember } from "@/content/dummy/team";
 import { SITE } from "@/content/site";
+import { getProjectBySlug } from "@/lib/projects";
 import { buildPageMetadata, getBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  if (allProjects.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return allProjects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
@@ -163,25 +168,21 @@ export default async function ProjectDetailsPage({
       </header>
 
       <div className="mt-8 space-y-10">
-        {project.sampleNotice && (
+        {(project.sampleNotice || project.isSample) && (
           <blockquote className="rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/5 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
             <strong className="font-semibold text-foreground">
               Placeholder.
             </strong>{" "}
-            {project.sampleNotice}
+            {project.sampleNotice ??
+              "This is sample project content. Replace it with a real club project."}
           </blockquote>
         )}
 
-        <section aria-label="Project overview" className="space-y-4">
-          {project.body.map((paragraph, idx) => (
-            <p
-              key={idx}
-              className="max-w-[75ch] text-base leading-relaxed text-muted-foreground"
-            >
-              {paragraph}
-            </p>
-          ))}
-        </section>
+        {(project.mdx || project.html?.trim()) && (
+          <section aria-label="Project overview">
+            <MarkdownBody html={project.html} mdx={project.mdx} />
+          </section>
+        )}
 
         <section
           aria-labelledby="project-team-heading"

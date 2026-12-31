@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
-import { allDigests } from "content-collections";
-import { events } from "@/content/dummy/event";
-import { projects } from "@/content/dummy/projects";
+import { allDigests, allEvents, allProjects } from "content-collections";
 import { toAbsoluteUrl } from "@/lib/seo";
 
 /**
@@ -80,7 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  const eventRoutes: MetadataRoute.Sitemap = events
+  const eventRoutes: MetadataRoute.Sitemap = allEvents
     .filter((event) => !event.isSample)
     .map((event) => {
       const parsedDate = new Date(event.startsAt);
@@ -93,7 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  const projectRoutes: MetadataRoute.Sitemap = projects
+  const projectRoutes: MetadataRoute.Sitemap = allProjects
     .filter((project) => !project.isSample)
     .map((project) => ({
       url: toAbsoluteUrl(`/projects/${project.slug}`),

@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Clock, User } from "lucide-react";
-import { MDXContent } from "@content-collections/mdx/react";
 import { allDigests } from "content-collections";
 import { JsonLd } from "@/components/common/JsonLd";
 import { LayoutContainer } from "@/components/common/LayoutContainer";
+import { MarkdownBody } from "@/components/common/MarkdownBody";
 import { DigestToc } from "@/components/digest/DigestToc";
 import { ReadingProgress } from "@/components/digest/ReadingProgress";
 import { resolveMember } from "@/content/dummy/team";
@@ -226,13 +226,7 @@ async function DigestDetailsPage({
         </div>
       )}
 
-      <article className="prose prose-neutral dark:prose-invert max-w-[75ch] prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-a:text-brand-accent prose-a:underline-offset-4">
-        {digest.mdx ? (
-          <MDXContent code={digest.mdx} />
-        ) : (
-          <div dangerouslySetInnerHTML={{ __html: digest.html ?? "" }} />
-        )}
-      </article>
+      <MarkdownBody html={digest.html} mdx={digest.mdx} />
 
       <footer className="mt-12 border-t border-border/70 pt-6">
         <h2 className="text-lg font-semibold text-foreground">Sources</h2>

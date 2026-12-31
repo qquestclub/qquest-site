@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
-import { formatEventDateIST, type EventItem } from "@/content/dummy/event";
+import { formatEventDateIST, type EventListItem } from "@/lib/events";
 import { usePerfProfile } from "@/lib/use-perf-profile";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ function EventCard({
   index,
   reducedMotion,
 }: {
-  event: EventItem;
+  event: EventListItem;
   isUpcoming: boolean;
   index: number;
   reducedMotion: boolean;
@@ -173,8 +173,8 @@ export function EventsList({
   upcoming,
   past,
 }: {
-  upcoming: EventItem[];
-  past: EventItem[];
+  upcoming: EventListItem[];
+  past: EventListItem[];
 }) {
   const { reducedMotion } = usePerfProfile();
 

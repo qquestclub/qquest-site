@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FolderGit2 } from "lucide-react";
 import { motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
-import type { ProjectItem } from "@/content/dummy/projects";
+import type { ProjectListItem } from "@/lib/projects";
 import { usePerfProfile } from "@/lib/use-perf-profile";
 import { cn } from "@/lib/utils";
 
@@ -116,7 +116,7 @@ function BellCircuitPreview() {
   );
 }
 
-export function ProjectsList({ projects }: { projects: ProjectItem[] }) {
+export function ProjectsList({ projects }: { projects: ProjectListItem[] }) {
   const { reducedMotion } = usePerfProfile();
 
   if (projects.length === 0) {
