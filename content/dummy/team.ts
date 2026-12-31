@@ -18,11 +18,11 @@ export interface ResolvedMember {
 
 export const teamMembers: TeamMember[] = [
   {
-    slug: "sample-member",
-    name: "Sample Member",
-    role: "Placeholder (delete me in M1-TEAM-01)",
-    batch: 2026,
-    bio: "This is sample content so the Team page has something to show. Replace it with a real member.",
+    slug: "aditya-shinde",
+    name: "Aditya Manoj Shinde",
+    role: "Technical Team Member (Technical Team)",
+    batch: 2025,
+    bio: "Developer of Qquest's Website. Quantum ML and AI enthusiast",
     isSample: true,
   },
 ];

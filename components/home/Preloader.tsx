@@ -66,9 +66,7 @@ export function Preloader({ children }: { children: React.ReactNode }) {
       }
 
       const elapsed =
-        mountTimeRef.current > 0
-          ? performance.now() - mountTimeRef.current
-          : 0;
+        mountTimeRef.current > 0 ? performance.now() - mountTimeRef.current : 0;
       const remainingMs = MIN_DISPLAY_MS - elapsed;
 
       if (remainingMs <= 0) {
@@ -188,7 +186,7 @@ function PreloaderCurtain() {
               },
             }
       }
-      className="fixed inset-0 z-[999] flex h-dvh w-full items-center justify-center overflow-hidden bg-background pointer-events-none select-none"
+      className="fixed inset-0 z-999 flex h-dvh w-full items-center justify-center overflow-hidden bg-background pointer-events-none select-none"
     >
       {dimension.width > 0 && (
         <>
