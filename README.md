@@ -90,93 +90,17 @@ npm install --no-package-lock
 
 ---
 
-## How to Add a Digest
+## Content Guides
 
-**Cutting Qubit** issues live in [`content/digest/`](content/digest/) as `.md` or `.mdx` files and are validated at build time by [`content-collections.ts`](content-collections.ts).
+All **Digests**, **Events**, and **Projects** are authored as Markdown (`.md`) or MDX (`.mdx`) files and validated/compiled at build time by Content Collections in [`content-collections.ts`](content-collections.ts).
 
-### 1. Choose a Slug & Author
+Follow the step-by-step guides in [`docs/`](docs/) to add or update content and understand the models, helpers, and routes involved:
 
-- Name your file `content/digest/<your-slug>.md` (or `.mdx`). The route becomes `/digest/<your-slug>`.
-- Check [`content/dummy/team.ts`](content/dummy/team.ts) for existing member `slug` values so your `authors` entry links cleanly to `/team#<slug>`.
-
-### 2. Add Optional Images
-
-- Place any cover or inline digest images under `public/digest/` (e.g., `public/digest/my-cover.png`).
-- Reference them in frontmatter or markdown with a root-relative path: `/digest/my-cover.png` (supported formats: `.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.svg`).
-- If `cover` is omitted, Open Graph and Twitter social cards automatically fall back to `public/og-image.png`.
-
-### 3. Frontmatter Schema Reference
-
-Every digest file is strictly validated with Zod:
-
-| Field | Required | Rules & Details |
-| --- | --- | --- |
-| `title` | Yes | String, `5`–`120` characters. |
-| `issue` | No | Positive integer (e.g. `2`). |
-| `date` | Yes | ISO date `YYYY-MM-DD` (e.g. `2026-12-29`). |
-| `authors` | Yes | Non-empty array of lowercase-hyphenated slugs (`^[a-z0-9]+(?:-[a-z0-9]+)*$`). |
-| `tags` | No | Up to `4` tags from: `ai`, `quantum`, `web`, `security`, `hardware`. |
-| `summary` | Yes | String, `20`–`280` characters. Used on digest cards, RSS feed, and SEO meta descriptions. |
-| `sources` | Yes | At least `1` source `{ title, url }` with a full `http://` or `https://` URL (**INV-3 mandatory citation**). |
-| `cover` | No | Root-relative image path (e.g. `/digest/issue-2.png`). |
-| `featured` | No | Boolean (`false` by default). Highlights the issue at the top of `/digest`. |
-| `read_time` | No | String (`2`–`40` chars, e.g. `"4 min read"`). Auto-estimated at ~200 wpm if omitted. |
-| `draft` | No | Boolean (`false` by default). Set `true` while drafting to exclude from `/digest`, `/feed.xml`, and `/sitemap.xml`. |
-
-### 4. Starter Digest Template
-
-Create `content/digest/my-quantum-topic.md`:
-
-````markdown
----
-title: "Your Concise Quantum Digest Headline"
-issue: 2
-date: 2026-12-29
-authors:
-  - your-member-slug
-tags:
-  - quantum
-  - hardware
-summary: "A 1–2 sentence summary explaining what happened, why it matters, and what the evidence supports."
-sources:
-  - title: "Primary Paper or Official Announcement Title"
-    url: "https://arxiv.org/abs/0000.00000"
-# cover: "/digest/my-quantum-topic.png"
-featured: false
-# read_time: "4 min read"
-draft: false
----
-
-Opening paragraph introducing the news or paper with clear, grounded context.
-
-## Key takeaway
-
-Body copy with facts tied directly to the primary sources.
-
-### Technical breakdown
-
-Use `##` and `###` headings to automatically populate the "On this page" Table of Contents.
-GitHub-Flavored Markdown tables and syntax-highlighted code blocks are supported:
-
-```python
-from qiskit import QuantumCircuit
-
-qc = QuantumCircuit(2)
-qc.h(0)
-qc.cx(0, 1)
-```
-
-## What to watch next
-
-- Bullet points summarizing open questions or upcoming milestones.
-````
-
-### 5. Preview & Verify Locally
-
-1. Run `bun run dev` (or `npm run dev`).
-2. Visit `/digest` and `/digest/<your-slug>` to verify formatting, tables, code highlighting, and the sticky desktop / inline mobile Table of Contents.
-3. Confirm `/feed.xml` and `/sitemap.xml` pick up your issue (when `draft: false`).
-4. Run `bun run lint && bunx tsc --noEmit && bun run build` (or the `npm` equivalents) to confirm schema validation and static prerendering pass cleanly.
+| Collection | Directory | Guide | Covers |
+| --- | --- | --- | --- |
+| **Digest (Cutting Qubit)** | [`content/digest/`](content/digest/) | **[`docs/digest.md`](docs/digest.md)** | `Digest` / `allDigests` model, author & image rules, TOC & RSS (`/feed.xml`), frontmatter schema, starter template |
+| **Events** | [`content/events/`](content/events/) | **[`docs/events.md`](docs/events.md)** | `Event` / `allEvents` model, `lib/events.ts`, IST timestamps, upcoming/past partitioning, sessions, starter template |
+| **Projects** | [`content/projects/`](content/projects/) | **[`docs/projects.md`](docs/projects.md)** | `Project` / `allProjects` model, `lib/projects.ts`, team lookup, sorting & Home selection, starter template |
 
 ---
 
@@ -186,7 +110,7 @@ qc.cx(0, 1)
 qquest-site/
 ├── app/                   # Next.js App Router pages, sitemap.ts, robots.ts, feed.xml
 ├── components/
-│   ├── common/            # Navbar, Footer, ThemeProvider, ModeToggleBtn, JsonLd
+│   ├── common/            # Navbar, Footer, MarkdownBody, ThemeProvider, ModeToggleBtn, JsonLd
 │   ├── digest/            # DigestListClient, DigestToc, ReadingProgress
 │   ├── event/             # Events listing UI
 │   ├── home/              # Hero, 3D Bloch scene, Quantum gates, Particles, SmoothScroll
@@ -197,7 +121,7 @@ qquest-site/
 │   ├── projects/          # Markdown / MDX project pages (validated by Content Collections)
 │   ├── dummy/             # Team member records
 │   └── site.ts            # Site-wide copy, links, and SEO defaults
-├── docs/screenshots/      # Screenshots used in this README
+├── docs/                  # Content guides (digest.md, events.md, projects.md) & screenshots
 ├── lib/                   # Content queries, performance hooks, SEO builders, utilities
 ├── public/                # Static assets (og-image.png, brand logos, 3D .glb models, digest/)
 └── content-collections.ts # Zod schemas and markdown/MDX + TOC compiler for digests, events, projects
